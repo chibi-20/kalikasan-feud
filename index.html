@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KALIKASAN FEUD</title>
+<style>
+  /* ===== GLOBAL RESET & BASE ===== */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ===== COLOR PALETTE (edit these to change the theme) ===== */
+  :root {
+    --bg-dark: #041f15;
+    --bg-mid: #062f1f;
+    --bg-light: #0b4a2f;
+    --gold: #f4b83f;
+    --gold-light: #ffd86b;
+    --gold-glow: #f4b83f88;
+    --cream: #fff4d8;
+    --leaf-green: #6fbf5f;
+    --leaf-light: #9bd36a;
+    --hill-dark: #1a5c3a;
+    --hill-mid: #237a4a;
+    --hill-light: #2d9458;
+    --marquee-bg: #0a3520;
+    --marquee-border: #c8941e;
+    --text-shadow-color: #062f1f;
+    --star-color: #ffe99a;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'Segoe UI', 'Arial Rounded MT Bold', Arial, sans-serif;
+  }
+
+  /* ===== STAGE: 16:9 presentation container ===== */
+  .stage {
+    width: 100vw; height: 100vh;
+    position: relative;
+    background: linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-mid) 40%, var(--bg-light) 100%);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+
+  /* ===== BACKGROUND FOREST SILHOUETTE ===== */
+  .forest {
+    position: absolute; bottom: 12%; left: 0; width: 100%; height: 45%;
+    pointer-events: none; z-index: 1;
+  }
+  .forest-layer {
+    position: absolute; bottom: 0; width: 100%;
+  }
+  .forest-back { height: 100%; opacity: 0.18; }
+  .forest-mid  { height: 75%;  opacity: 0.25; }
+
+  /* ===== ROLLING HILLS ===== */
+  .hills { position: absolute; bottom: 0; left: 0; width: 100%; height: 22%; z-index: 2; }
+  .hill {
+    position: absolute; bottom: 0; border-radius: 50% 50% 0 0;
+  }
+  /* Edit hill positions/sizes here */
+  .hill-1 { width: 60%; height: 100%; left: -10%; background: var(--hill-dark); }
+  .hill-2 { width: 55%; height: 85%;  left: 30%;  background: var(--hill-mid); }
+  .hill-3 { width: 65%; height: 70%;  left: 55%;  background: var(--hill-light); }
+  .hill-4 { width: 40%; height: 90%;  left: -5%;  background: var(--hill-mid); opacity: 0.7; }
+  .hill-5 { width: 50%; height: 60%;  left: 70%;  background: var(--hill-dark); opacity: 0.6; }
+  .hill-base {
+    position: absolute; bottom: 0; left: 0; width: 100%; height: 25%;
+    background: var(--hill-dark);
+  }
+
+  /* ===== CLOUDS ===== */
+  .cloud {
+    position: absolute; z-index: 1; opacity: 0.12;
+    animation: cloud-drift linear infinite;
+  }
+  .cloud-shape {
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+  }
+  .cloud-1 { top: 6%; left: 5%;   animation-duration: 80s; }
+  .cloud-2 { top: 12%; left: 55%;  animation-duration: 100s; animation-delay: -30s; }
+  .cloud-3 { top: 3%;  left: 30%;  animation-duration: 120s; animation-delay: -60s; }
+  .cloud-4 { top: 18%; left: 80%;  animation-duration: 90s;  animation-delay: -15s; }
+
+  @keyframes cloud-drift {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(120px); }
+  }
+
+  /* ===== SPARKLES / STARS ===== */
+  .sparkle {
+    position: absolute; z-index: 5;
+    width: 6px; height: 6px;
+    background: var(--star-color);
+    border-radius: 50%;
+    box-shadow: 0 0 8px 3px var(--gold-glow), 0 0 16px 6px rgba(255,220,100,0.15);
+    animation: sparkle-pulse 2.5s ease-in-out infinite;
+  }
+  @keyframes sparkle-pulse {
+    0%, 100% { opacity: 0.3; transform: scale(0.6); }
+    50%      { opacity: 1;   transform: scale(1.2); }
+  }
+
+  .star {
+    position: absolute; z-index: 5;
+    color: var(--star-color);
+    font-size: 18px;
+    text-shadow: 0 0 10px var(--gold-glow);
+    animation: star-twinkle 3s ease-in-out infinite;
+  }
+  @keyframes star-twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(0.7) rotate(0deg); }
+    50%      { opacity: 1;   transform: scale(1.1) rotate(20deg); }
+  }
+
+  /* ===== FLOATING LEAVES ===== */
+  .floating-leaf {
+    position: absolute; z-index: 4;
+    font-size: 28px;
+    animation: leaf-float 8s ease-in-out infinite;
+    opacity: 0.7;
+  }
+  @keyframes leaf-float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25%      { transform: translateY(-18px) rotate(8deg); }
+    50%      { transform: translateY(-6px) rotate(-5deg); }
+    75%      { transform: translateY(-22px) rotate(12deg); }
+  }
+
+  /* ===== CORNER LEAF DECORATIONS ===== */
+  .corner-leaves {
+    position: absolute; z-index: 6;
+    font-size: 56px;
+    opacity: 0.55;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+  }
+  .corner-tl { top: 10px;  left: 14px;  transform: rotate(15deg); }
+  .corner-tr { top: 10px;  right: 14px; transform: rotate(-15deg) scaleX(-1); }
+  .corner-bl { bottom: 10px; left: 14px;  transform: rotate(-30deg); }
+  .corner-br { bottom: 10px; right: 14px; transform: rotate(30deg) scaleX(-1); }
+
+  /* ===== SMALL FLOWERS ===== */
+  .flower {
+    position: absolute; z-index: 3;
+    font-size: 22px;
+    animation: flower-sway 5s ease-in-out infinite;
+  }
+  @keyframes flower-sway {
+    0%, 100% { transform: rotate(-3deg); }
+    50%      { transform: rotate(3deg); }
+  }
+
+  /* ===== MARQUEE SIGN ===== */
+  .marquee-container {
+    position: relative; z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 2%;
+  }
+
+  .marquee-glow {
+    position: absolute;
+    width: 110%; height: 130%;
+    background: radial-gradient(ellipse, rgba(244,184,63,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+    z-index: -1;
+    animation: glow-breathe 4s ease-in-out infinite;
+  }
+  @keyframes glow-breathe {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50%      { opacity: 1;   transform: scale(1.05); }
+  }
+
+  .marquee-sign {
+    position: relative;
+    background: linear-gradient(180deg, #0d4028 0%, var(--marquee-bg) 50%, #072a1a 100%);
+    border: 8px solid var(--marquee-border);
+    border-radius: 36px;
+    padding: 50px 90px 44px;
+    box-shadow:
+      0 0 40px rgba(244,184,63,0.2),
+      0 0 80px rgba(244,184,63,0.08),
+      inset 0 2px 20px rgba(0,0,0,0.4),
+      0 8px 30px rgba(0,0,0,0.5);
+    min-width: 680px;
+    max-width: 90vw;
+  }
+
+  /* ===== MARQUEE BULBS ===== */
+  .bulbs {
+    position: absolute;
+    top: -7px; left: -7px; right: -7px; bottom: -7px;
+    border-radius: 36px;
+    pointer-events: none;
+  }
+  .bulb {
+    position: absolute;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--gold-light);
+    box-shadow: 0 0 8px 3px var(--gold-glow), 0 0 2px 1px var(--gold);
+  }
+
+  /* Bulb glow animation: two groups alternate */
+  .bulb-group-a { animation: bulb-flash 1.2s ease-in-out infinite; }
+  .bulb-group-b { animation: bulb-flash 1.2s ease-in-out 0.6s infinite; }
+  @keyframes bulb-flash {
+    0%, 100% {
+      background: var(--gold-light);
+      box-shadow: 0 0 10px 4px var(--gold-glow), 0 0 3px 1px var(--gold);
+    }
+    50% {
+      background: #a07818;
+      box-shadow: 0 0 3px 1px rgba(160,120,24,0.3);
+    }
+  }
+
+  /* ===== TITLE TEXT ===== */
+  .title {
+    text-align: center;
+    line-height: 1;
+    user-select: none;
+  }
+  /* "KALIKASAN" - top line (edit font-size to resize) */
+  .title-main {
+    font-size: clamp(48px, 8vw, 120px);
+    font-weight: 900;
+    color: var(--cream);
+    letter-spacing: 0.06em;
+    text-shadow:
+      0 0 2px var(--gold),
+      0 3px 0 var(--text-shadow-color),
+      0 5px 0 #041a10,
+      0 0 30px rgba(244,184,63,0.3),
+      2px 2px 0 var(--gold),
+      -2px 2px 0 var(--gold),
+      2px -2px 0 var(--gold),
+      -2px -2px 0 var(--gold),
+      3px 3px 0 #8a6510,
+      -3px 3px 0 #8a6510;
+    display: block;
+  }
+  /* "FEUD" - bottom line */
+  .title-sub {
+    font-size: clamp(56px, 10vw, 150px);
+    font-weight: 900;
+    color: var(--gold-light);
+    letter-spacing: 0.12em;
+    text-shadow:
+      0 3px 0 #8a6510,
+      0 6px 0 #5a4008,
+      0 0 40px rgba(255,216,107,0.35),
+      3px 3px 0 #6a5010,
+      -3px 3px 0 #6a5010,
+      3px -3px 0 #c89420,
+      -3px -3px 0 #c89420;
+    display: block;
+    margin-top: -6px;
+  }
+
+  /* ===== SUBTITLE (edit topic text in the HTML) ===== */
+  .subtitle {
+    text-align: center;
+    color: var(--cream);
+    font-size: clamp(11px, 1.6vw, 20px);
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    margin-top: 14px;
+    opacity: 0.85;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  }
+
+  /* ===== MASCOTS (shared) ===== */
+  .mascot {
+    position: absolute; z-index: 12;
+    display: flex; flex-direction: column; align-items: center;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+    animation: mascot-bounce 3s ease-in-out infinite;
+  }
+  @keyframes mascot-bounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+  }
+
+  /* ===== EARTH MASCOT (lower left) ===== */
+  .mascot-earth {
+    bottom: 8%; left: 6%;
+    animation-delay: 0s;
+  }
+  .earth-body {
+    width: clamp(70px, 9vw, 120px);
+    height: clamp(70px, 9vw, 120px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #5bc0eb, #2e86c1 50%, #1a6dad);
+    position: relative;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3), inset 0 -8px 20px rgba(0,0,0,0.15);
+    overflow: hidden;
+  }
+  .earth-land {
+    position: absolute;
+    background: var(--leaf-green);
+  }
+  .earth-land-1 { width: 35%; height: 30%; top: 20%; left: 15%; transform: rotate(-15deg); border-radius: 40% 50% 35% 60%; }
+  .earth-land-2 { width: 25%; height: 35%; top: 30%; left: 55%; transform: rotate(10deg); border-radius: 50% 40% 55% 35%; }
+  .earth-land-3 { width: 20%; height: 15%; top: 60%; left: 25%; border-radius: 45%; }
+  .earth-shine {
+    position: absolute; top: 12%; left: 18%;
+    width: 22%; height: 16%;
+    background: rgba(255,255,255,0.35);
+    border-radius: 50%;
+    transform: rotate(-30deg);
+  }
+  .earth-face { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+  .earth-eye {
+    position: absolute; top: 38%;
+    width: 10%; height: 12%;
+    background: #222;
+    border-radius: 50%;
+  }
+  .earth-eye.left  { left: 30%; }
+  .earth-eye.right { left: 60%; }
+  .earth-eye-shine {
+    position: absolute; top: 15%; left: 20%;
+    width: 40%; height: 40%;
+    background: #fff;
+    border-radius: 50%;
+  }
+  .earth-smile {
+    position: absolute; top: 54%; left: 50%;
+    width: 28%; height: 14%;
+    border: 3px solid #222;
+    border-top: none;
+    border-radius: 0 0 50% 50%;
+    transform: translateX(-50%);
+  }
+  .earth-cheek {
+    position: absolute; top: 48%;
+    width: 12%; height: 8%;
+    background: rgba(255,150,150,0.35);
+    border-radius: 50%;
+  }
+  .earth-cheek.left  { left: 18%; }
+  .earth-cheek.right { left: 68%; }
+
+  /* ===== RECYCLE BIN MASCOT (lower right) ===== */
+  .mascot-recycle {
+    bottom: 8%; right: 6%;
+    animation-delay: 0.5s;
+  }
+  .recycle-body {
+    width: clamp(60px, 7vw, 95px);
+    height: clamp(75px, 9vw, 115px);
+    background: linear-gradient(180deg, #4caf50, #388e3c);
+    border-radius: 8px 8px 12px 12px;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3), inset 0 -6px 12px rgba(0,0,0,0.15);
+  }
+  .recycle-lid {
+    position: absolute; top: -12px; left: -6%;
+    width: 112%; height: 16px;
+    background: linear-gradient(180deg, #66bb6a, #4caf50);
+    border-radius: 6px 6px 2px 2px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .recycle-lid-handle {
+    position: absolute; top: -8px; left: 50%;
+    width: 28%; height: 10px;
+    border: 3px solid #66bb6a;
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    transform: translateX(-50%);
+  }
+  .recycle-symbol {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(22px, 3vw, 38px);
+    line-height: 1;
+  }
+  .recycle-face { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+  .recycle-eye {
+    position: absolute; top: 28%;
+    width: 12%; height: 14%;
+    background: #222;
+    border-radius: 50%;
+  }
+  .recycle-eye.left  { left: 25%; }
+  .recycle-eye.right { left: 62%; }
+  .recycle-eye-shine {
+    position: absolute; top: 12%; left: 18%;
+    width: 40%; height: 40%;
+    background: #fff;
+    border-radius: 50%;
+  }
+  .recycle-smile {
+    position: absolute; top: 46%; left: 50%;
+    width: 30%; height: 13%;
+    border: 3px solid #222;
+    border-top: none;
+    border-radius: 0 0 50% 50%;
+    transform: translateX(-50%);
+  }
+  .recycle-arms { position: absolute; bottom: 20%; width: 100%; }
+  .recycle-arm {
+    position: absolute; bottom: 0;
+    width: 18px; height: 6px;
+    background: #388e3c;
+    border-radius: 4px;
+  }
+  .recycle-arm.left  { left: -14px; transform: rotate(-15deg); }
+  .recycle-arm.right { right: -14px; transform: rotate(15deg); }
+
+  /* ===== TREE / SAPLING MASCOT (bottom center) ===== */
+  .mascot-tree {
+    bottom: 4%; left: 50%;
+    transform: translateX(-50%);
+    animation-delay: 1s;
+    z-index: 11;
+  }
+  /* Override bounce to keep the translateX centering */
+  @keyframes tree-bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50%      { transform: translateX(-50%) translateY(-8px); }
+  }
+  .mascot-tree { animation-name: tree-bounce; }
+
+  .tree-trunk {
+    width: clamp(14px, 1.5vw, 22px);
+    height: clamp(30px, 3.5vw, 50px);
+    background: linear-gradient(90deg, #6d4c2a, #8b6f47, #6d4c2a);
+    border-radius: 4px;
+    margin: 0 auto;
+  }
+  .tree-crown {
+    width: clamp(60px, 7vw, 100px);
+    height: clamp(50px, 6vw, 85px);
+    background: radial-gradient(ellipse at 50% 60%, var(--leaf-light), var(--leaf-green) 70%);
+    border-radius: 50% 50% 45% 45%;
+    margin: 0 auto -8px;
+    position: relative;
+    box-shadow: inset 0 -8px 16px rgba(0,60,0,0.2), 0 4px 12px rgba(0,0,0,0.2);
+  }
+  .tree-face { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+  .tree-eye {
+    position: absolute; top: 42%;
+    width: 8px; height: 10px;
+    background: #222;
+    border-radius: 50%;
+  }
+  .tree-eye.left  { left: 32%; }
+  .tree-eye.right { left: 60%; }
+  .tree-eye-shine {
+    position: absolute; top: 10%; left: 15%;
+    width: 4px; height: 4px;
+    background: #fff;
+    border-radius: 50%;
+  }
+  .tree-smile {
+    position: absolute; top: 58%; left: 50%;
+    width: 20px; height: 8px;
+    border: 2px solid #222;
+    border-top: none;
+    border-radius: 0 0 50% 50%;
+    transform: translateX(-50%);
+  }
+  .tree-cheek {
+    position: absolute; top: 52%;
+    width: 8px; height: 5px;
+    background: rgba(255,150,150,0.3);
+    border-radius: 50%;
+  }
+  .tree-cheek.left  { left: 20%; }
+  .tree-cheek.right { left: 72%; }
+
+  /* ===== MASCOT LABELS ===== */
+  .mascot-label {
+    margin-top: 6px;
+    font-size: clamp(10px, 1.2vw, 15px);
+    font-weight: 700;
+    color: var(--cream);
+    text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== PLAY BUTTON ===== */
+  .play-btn {
+    position: absolute;
+    bottom: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    padding: 16px 56px;
+    font-size: clamp(18px, 2.5vw, 30px);
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    color: #062f1f;
+    background: linear-gradient(180deg, #ffd86b 0%, #f4b83f 50%, #d4981f 100%);
+    border: 4px solid #a06c10;
+    border-radius: 50px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    box-shadow:
+      0 4px 16px rgba(244,184,63,0.4),
+      0 8px 30px rgba(0,0,0,0.3),
+      inset 0 2px 4px rgba(255,255,255,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+    animation: btn-pulse 2.5s ease-in-out infinite;
+  }
+  .play-btn:hover {
+    transform: translateX(-50%) scale(1.06);
+    box-shadow:
+      0 6px 24px rgba(244,184,63,0.5),
+      0 10px 40px rgba(0,0,0,0.3),
+      inset 0 2px 4px rgba(255,255,255,0.4);
+  }
+  .play-btn:active { transform: translateX(-50%) scale(0.97); }
+  @keyframes btn-pulse {
+    0%, 100% { box-shadow: 0 4px 16px rgba(244,184,63,0.4), 0 8px 30px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.4); }
+    50%      { box-shadow: 0 4px 24px rgba(244,184,63,0.6), 0 8px 40px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.4); }
+  }
+
+  /* ===== RESPONSIVE TWEAKS ===== */
+  @media (max-width: 900px) {
+    .marquee-sign { padding: 30px 40px 28px; min-width: 0; border-width: 5px; border-radius: 24px; }
+    .corner-leaves { font-size: 36px; }
+    .bulb { width: 10px; height: 10px; }
+    .mascot-earth { left: 3%; bottom: 5%; }
+    .mascot-recycle { right: 3%; bottom: 5%; }
+  }
+  @media (max-width: 600px) {
+    .marquee-sign { padding: 20px 24px 18px; border-width: 4px; border-radius: 18px; }
+    .corner-leaves { font-size: 26px; }
+    .subtitle { font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+<!-- ===== BACKGROUND MUSIC (edit src to change track) ===== -->
+<audio id="bgMusic" src="sounds/bg music.mp3" loop autoplay></audio>
+
+<div class="stage">
+
+  <!-- ===== CLOUDS (edit positions in style attributes) ===== -->
+  <div class="cloud cloud-1" style="width:120px;height:40px;">
+    <div class="cloud-shape" style="width:50px;height:40px;left:0;top:5px;"></div>
+    <div class="cloud-shape" style="width:60px;height:50px;left:25px;top:-5px;"></div>
+    <div class="cloud-shape" style="width:50px;height:38px;left:55px;top:6px;"></div>
+  </div>
+  <div class="cloud cloud-2" style="width:100px;height:35px;">
+    <div class="cloud-shape" style="width:45px;height:35px;left:0;top:3px;"></div>
+    <div class="cloud-shape" style="width:50px;height:42px;left:20px;top:-5px;"></div>
+    <div class="cloud-shape" style="width:40px;height:30px;left:50px;top:5px;"></div>
+  </div>
+  <div class="cloud cloud-3" style="width:90px;height:30px;">
+    <div class="cloud-shape" style="width:40px;height:30px;left:0;top:2px;"></div>
+    <div class="cloud-shape" style="width:50px;height:38px;left:18px;top:-6px;"></div>
+    <div class="cloud-shape" style="width:38px;height:28px;left:45px;top:3px;"></div>
+  </div>
+  <div class="cloud cloud-4" style="width:80px;height:28px;">
+    <div class="cloud-shape" style="width:35px;height:28px;left:0;top:2px;"></div>
+    <div class="cloud-shape" style="width:40px;height:34px;left:16px;top:-4px;"></div>
+    <div class="cloud-shape" style="width:35px;height:26px;left:38px;top:3px;"></div>
+  </div>
+
+  <!-- ===== FOREST SILHOUETTE (SVG) ===== -->
+  <div class="forest">
+    <svg class="forest-layer forest-back" viewBox="0 0 1920 500" preserveAspectRatio="none" fill="#0a3a22">
+      <path d="M0,500 L0,320 Q60,180 120,300 Q160,200 200,280 Q240,140 300,260 Q340,180 380,300 Q420,160 480,280 Q520,120 580,260 Q620,180 660,300 Q700,100 760,250 Q800,170 840,290 Q880,140 940,270 Q980,190 1020,310 Q1060,150 1120,270 Q1160,200 1200,300 Q1240,130 1300,260 Q1340,190 1380,300 Q1420,160 1480,280 Q1520,180 1560,290 Q1600,120 1660,260 Q1700,190 1740,300 Q1780,150 1840,270 Q1880,200 1920,300 L1920,500 Z"/>
+    </svg>
+    <svg class="forest-layer forest-mid" viewBox="0 0 1920 400" preserveAspectRatio="none" fill="#0d4a2e">
+      <path d="M0,400 L0,280 Q80,200 160,300 Q220,180 300,270 Q360,150 440,260 Q500,200 560,300 Q620,160 700,270 Q760,190 840,290 Q900,170 980,280 Q1040,200 1100,300 Q1160,180 1240,270 Q1300,150 1380,260 Q1440,200 1500,290 Q1560,170 1640,270 Q1700,200 1780,290 Q1840,180 1920,280 L1920,400 Z"/>
+    </svg>
+  </div>
+
+  <!-- ===== ROLLING HILLS ===== -->
+  <div class="hills">
+    <div class="hill hill-1"></div>
+    <div class="hill hill-4"></div>
+    <div class="hill hill-2"></div>
+    <div class="hill hill-3"></div>
+    <div class="hill hill-5"></div>
+    <div class="hill-base"></div>
+  </div>
+
+  <!-- ===== CORNER LEAF DECORATIONS (edit emoji to change) ===== -->
+  <div class="corner-leaves corner-tl">🌿🍃</div>
+  <div class="corner-leaves corner-tr">🍃🌿</div>
+  <div class="corner-leaves corner-bl">🌱🍀</div>
+  <div class="corner-leaves corner-br">🍀🌱</div>
+
+  <!-- ===== FLOATING LEAVES (edit positions/emoji here) ===== -->
+  <div class="floating-leaf" style="top:15%;left:12%;animation-delay:0s;">🍃</div>
+  <div class="floating-leaf" style="top:22%;right:10%;animation-delay:1.5s;font-size:22px;">🍂</div>
+  <div class="floating-leaf" style="top:8%;left:42%;animation-delay:3s;font-size:20px;">🍃</div>
+  <div class="floating-leaf" style="top:30%;right:25%;animation-delay:2s;font-size:24px;">🌿</div>
+  <div class="floating-leaf" style="top:35%;left:8%;animation-delay:4s;font-size:18px;">🍃</div>
+  <div class="floating-leaf" style="top:12%;right:35%;animation-delay:5s;font-size:20px;">🍂</div>
+
+  <!-- ===== SMALL FLOWERS ===== -->
+  <div class="flower" style="bottom:18%;left:18%;animation-delay:0s;">🌸</div>
+  <div class="flower" style="bottom:22%;right:20%;animation-delay:1s;">🌼</div>
+  <div class="flower" style="bottom:16%;left:40%;animation-delay:2s;font-size:16px;">🌺</div>
+  <div class="flower" style="bottom:20%;right:38%;animation-delay:0.5s;font-size:18px;">🌻</div>
+  <div class="flower" style="bottom:24%;left:65%;animation-delay:1.5s;font-size:16px;">🌸</div>
+
+  <!-- ===== SPARKLES & STARS (positioned around the title) ===== -->
+  <div class="sparkle" style="top:18%;left:20%;animation-delay:0s;"></div>
+  <div class="sparkle" style="top:25%;right:18%;animation-delay:0.8s;"></div>
+  <div class="sparkle" style="top:32%;left:15%;animation-delay:1.6s;"></div>
+  <div class="sparkle" style="top:22%;left:50%;animation-delay:2.2s;"></div>
+  <div class="sparkle" style="top:38%;right:22%;animation-delay:0.4s;"></div>
+  <div class="sparkle" style="top:15%;right:30%;animation-delay:1.2s;"></div>
+  <div class="sparkle" style="top:40%;left:28%;animation-delay:2.8s;"></div>
+  <div class="sparkle" style="top:28%;left:72%;animation-delay:3.2s;"></div>
+
+  <div class="star" style="top:14%;left:25%;animation-delay:0.5s;">✦</div>
+  <div class="star" style="top:20%;right:15%;animation-delay:1.5s;">✦</div>
+  <div class="star" style="top:35%;left:10%;animation-delay:2.5s;">✦</div>
+  <div class="star" style="top:16%;right:40%;animation-delay:0.2s;font-size:14px;">✧</div>
+  <div class="star" style="top:42%;right:12%;animation-delay:3s;font-size:14px;">✧</div>
+  <div class="star" style="top:10%;left:48%;animation-delay:1.8s;font-size:22px;">✦</div>
+
+  <!-- ===== MARQUEE TITLE SIGN ===== -->
+  <div class="marquee-container">
+    <div class="marquee-glow"></div>
+    <div class="marquee-sign" id="marqueeSign">
+      <div class="bulbs" id="bulbContainer"></div>
+
+      <div class="title">
+        <!-- ===== EDIT TITLE TEXT HERE ===== -->
+        <span class="title-main">KALIKASAN</span>
+        <span class="title-sub">FEUD</span>
+      </div>
+
+      <!-- ===== EDIT SUBTITLE / TOPIC HERE ===== -->
+      <div class="subtitle">PAKSA 2: PAGKASIRA NG MGA LIKAS NA YAMAN</div>
+    </div>
+  </div>
+
+  <!-- ===== EARTH MASCOT (lower left) ===== -->
+  <div class="mascot mascot-earth">
+    <div class="earth-body">
+      <div class="earth-land earth-land-1"></div>
+      <div class="earth-land earth-land-2"></div>
+      <div class="earth-land earth-land-3"></div>
+      <div class="earth-shine"></div>
+      <div class="earth-face">
+        <div class="earth-eye left"><div class="earth-eye-shine"></div></div>
+        <div class="earth-eye right"><div class="earth-eye-shine"></div></div>
+        <div class="earth-smile"></div>
+        <div class="earth-cheek left"></div>
+        <div class="earth-cheek right"></div>
+      </div>
+    </div>
+    <div class="mascot-label">🌍</div>
+  </div>
+
+  <!-- ===== RECYCLE BIN MASCOT (lower right) ===== -->
+  <div class="mascot mascot-recycle">
+    <div class="recycle-body">
+      <div class="recycle-lid">
+        <div class="recycle-lid-handle"></div>
+      </div>
+      <div class="recycle-symbol">♻️</div>
+      <div class="recycle-face">
+        <div class="recycle-eye left"><div class="recycle-eye-shine"></div></div>
+        <div class="recycle-eye right"><div class="recycle-eye-shine"></div></div>
+        <div class="recycle-smile"></div>
+      </div>
+      <div class="recycle-arms">
+        <div class="recycle-arm left"></div>
+        <div class="recycle-arm right"></div>
+      </div>
+    </div>
+    <div class="mascot-label">♻️</div>
+  </div>
+
+  <!-- ===== TREE / SAPLING MASCOT (bottom center) ===== -->
+  <div class="mascot mascot-tree">
+    <div class="tree-crown">
+      <div class="tree-face">
+        <div class="tree-eye left"><div class="tree-eye-shine"></div></div>
+        <div class="tree-eye right"><div class="tree-eye-shine"></div></div>
+        <div class="tree-smile"></div>
+        <div class="tree-cheek left"></div>
+        <div class="tree-cheek right"></div>
+      </div>
+    </div>
+    <div class="tree-trunk"></div>
+    <div class="mascot-label">🌳</div>
+  </div>
+
+  <!-- ===== PLAY BUTTON ===== -->
+  <a href="game.html" class="play-btn">▶ MAGLARO</a>
+
+</div>
+
+<script>
+  // ===== MARQUEE BULB GENERATOR =====
+  // Edit BULB_SPACING to change density, BULB_SIZE for diameter
+  (function() {
+    var BULB_SPACING = 38;
+    var BULB_SIZE    = 14;
+    var sign = document.getElementById('marqueeSign');
+    var container = document.getElementById('bulbContainer');
+    var w = sign.offsetWidth;
+    var h = sign.offsetHeight;
+    var r = 36;
+    var perimeter = 2 * (w + h) - 8 * r + 2 * Math.PI * r;
+    var count = Math.floor(perimeter / BULB_SPACING);
+
+    for (var i = 0; i < count; i++) {
+      var t = i / count;
+      var pos = getPoint(t, w, h, r);
+      var bulb = document.createElement('div');
+      bulb.className = 'bulb ' + (i % 2 === 0 ? 'bulb-group-a' : 'bulb-group-b');
+      bulb.style.left = (pos.x - BULB_SIZE / 2) + 'px';
+      bulb.style.top  = (pos.y - BULB_SIZE / 2) + 'px';
+      container.appendChild(bulb);
+    }
+
+    function getPoint(t, w, h, r) {
+      var sh = w - 2 * r;
+      var sv = h - 2 * r;
+      var ca = Math.PI * r / 2;
+      var total = 2 * sh + 2 * sv + 4 * ca;
+      var d = t * total;
+      if (d < sh) return { x: r + d, y: 0 };
+      d -= sh;
+      if (d < ca) { var a = d / r; return { x: w - r + Math.sin(a) * r, y: r - Math.cos(a) * r }; }
+      d -= ca;
+      if (d < sv) return { x: w, y: r + d };
+      d -= sv;
+      if (d < ca) { var a = d / r; return { x: w - r + Math.cos(a) * r, y: h - r + Math.sin(a) * r }; }
+      d -= ca;
+      if (d < sh) return { x: w - r - d, y: h };
+      d -= sh;
+      if (d < ca) { var a = d / r; return { x: r - Math.sin(a) * r, y: h - r + Math.cos(a) * r }; }
+      d -= ca;
+      if (d < sv) return { x: 0, y: h - r - d };
+      d -= sv;
+      var a = d / r;
+      return { x: r - Math.cos(a) * r, y: r - Math.sin(a) * r };
+    }
+  })();
+
+  // ===== BG MUSIC: browsers block autoplay, so start on first interaction =====
+  (function() {
+    var music = document.getElementById('bgMusic');
+    function tryPlay() {
+      music.play().then(function() {
+        document.removeEventListener('click', tryPlay);
+        document.removeEventListener('touchstart', tryPlay);
+      }).catch(function(){});
+    }
+    tryPlay();
+    document.addEventListener('click', tryPlay);
+    document.addEventListener('touchstart', tryPlay);
+  })();
+</script>
+</body>
+</html>
